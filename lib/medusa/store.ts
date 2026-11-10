@@ -379,3 +379,79 @@ export async function getMedusaRegions(options?: {
     return { regions: [], count: 0 }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Condiciones de alquiler que se anuncian en la ficha (millas y entrega)
+// ---------------------------------------------------------------------------
+
+export interface CarTerms {
+  /** Millas incluidas por día. `null` = no hay dato o son ilimitadas. */
+  includedMilesPerDay: number | null
+  /** Precio por milla extra (primer tramo de la tarifa). `null` = sin tarifa. */
+  extraMileRate: number | null
+  /** La tarifa tiene tramos con precios distintos, así que ese precio es "desde". */
+  extraMileRateIsFrom: boolean
+  /** Entrega más barata entre las zonas del coche. `null` = sin entrega. */
+  deliveryFrom: number | null
+}
+
+async function fetchStoreJson<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL}${path}`,
+      {
+        headers: {
+          "x-publishable-api-key":
+            process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? "",
+        },
+        // Sin cookies ni auth: así la ficha sigue siendo estática y se refresca
+        // sola cada 5 minutos.
+        next: { revalidate: 300 },
+      }
+    )
+    return res.ok ? ((await res.json()) as T) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Millas y entrega de un coche para la ficha. Lo que el backend no devuelve
+ * (o falla) queda en `null` y la ficha lo oculta.
+ */
+export async function getCarTerms(productId: string): Promise<CarTerms> {
+  const empty: CarTerms = {
+    includedMilesPerDay: null,
+    extraMileRate: null,
+    extraMileRateIsFrom: false,
+    deliveryFrom: null,
+  }
+  if (!isMedusaConfigured()) return empty
+
+  const [mileage, zones] = await Promise.all([
+    fetchStoreJson<{
+      mileage_terms: {
+        included_miles_per_day: number | null
+        tiers: { from: number; to: number | null; unit_amount: number }[]
+      } | null
+    }>(`/store/products/${productId}/mileage-terms`),
+    fetchStoreJson<{ delivery_zones: { price: number }[] }>(
+      `/store/products/${productId}/delivery-zones`
+    ),
+  ])
+
+  const terms = mileage?.mileage_terms
+  const tiers = [...(terms?.tiers ?? [])].sort((a, b) => a.from - b.from)
+  const prices = (zones?.delivery_zones ?? [])
+    .map((z) => Number(z.price))
+    .filter((p) => Number.isFinite(p))
+
+  return {
+    includedMilesPerDay: terms?.included_miles_per_day ?? null,
+    extraMileRate: tiers[0]?.unit_amount ?? null,
+    extraMileRateIsFrom: tiers.some(
+      (t) => t.unit_amount !== tiers[0].unit_amount
+    ),
+    deliveryFrom: prices.length ? Math.min(...prices) : null,
+  }
+}

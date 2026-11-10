@@ -3,24 +3,36 @@ import Image from "next/image"
 import { notFound } from "next/navigation"
 import { getCarBySlug, getCars } from "@/db/queries/car-repository"
 
+import {
+  pickSimilarCars,
+  readCarDetails,
+  splitParagraphs,
+} from "@/lib/car-details"
 import { framingFor } from "@/lib/image-framing"
+import { getCarTerms } from "@/lib/medusa/store"
+import { resolvePerks } from "@/lib/perks"
 import { buildCarMetadata } from "@/lib/seo/metadata"
 import {
   buildCarBreadcrumbJsonLd,
   buildCarProductJsonLd,
 } from "@/lib/seo/structured-data"
 
-import { Separator } from "@/components/ui/separator"
-import { CheckIcon } from "@/components/icons/check"
 import { FilledStarIcon } from "@/components/icons/filled-star"
-import { HeadsetIcon } from "@/components/icons/headset"
-import { KidIcon } from "@/components/icons/kid"
-import { NavigationIcon } from "@/components/icons/navigation"
-import { WifiIcon } from "@/components/icons/wifi"
 import { FramedImage } from "@/components/framed-image"
 import { JsonLd } from "@/components/json-ld"
 
 import { ShowAllPhotosButton } from "./components/image-gallery"
+import {
+  CarFeatures,
+  CarVideo,
+  Description,
+  IncludedLists,
+  PerksList,
+  RentalConditions,
+  RequirementsSummary,
+  SimilarCars,
+  SpecsBlock,
+} from "./components/car-sections"
 import { ReserveCard } from "./components/reserve-card"
 
 export async function generateMetadata({
@@ -55,6 +67,15 @@ export default async function CarDetailsPage({ params }: CarDetailsPageProps) {
   const secondImage = images[1]
   const thirdImage = images[2]
   const frame = (url: string | undefined) => framingFor(car.metadata, url)
+
+  const details = readCarDetails(car.metadata)
+  const [terms, allCars] = await Promise.all([
+    car.medusaProductId ? getCarTerms(car.medusaProductId) : null,
+    getCars(),
+  ])
+  const similarCars = pickSimilarCars(car, allCars, 3)
+  const perks = resolvePerks(details.perks)
+  const paragraphs = splitParagraphs(car.description)
 
   return (
     <main
@@ -162,9 +183,19 @@ export default async function CarDetailsPage({ params }: CarDetailsPageProps) {
       </div>
       <div className="py-[var(--content-padding-y)]">
         <div className="mx-auto w-full max-w-none px-5 sm:max-w-[90%] sm:px-0 xl:max-w-6xl">
-          <div className="grid w-full grid-cols-1 gap-24 md:grid-cols-[1fr_auto]">
-            <div className="text-balance">
+          {/* Una sola ReserveCard. En móvil el grid es una columna y el orden del
+              DOM (specs, tarjeta, resto) la deja tras la línea de specs. En
+              escritorio la tarjeta ocupa la columna derecha en las dos filas y su
+              sticky sigue a la columna izquierda. */}
+          <div className="grid w-full grid-cols-1 md:grid-cols-[1fr_auto] md:grid-rows-[auto_1fr] md:gap-x-24">
+            <div className="text-balance md:col-start-1 md:row-start-1">
               <div className="flex flex-wrap items-center gap-1 text-body-sm capitalize text-neutral-800 dark:text-neutral-200 lg:text-body">
+                {details.year && (
+                  <>
+                    <span>{details.year}</span>
+                    <span className="text-xl">·</span>
+                  </>
+                )}
                 <span>{car.seats} seats</span>
                 <span className="text-xl">·</span>
                 <span>{car.powertrain}</span>
@@ -195,96 +226,34 @@ export default async function CarDetailsPage({ params }: CarDetailsPageProps) {
                   </div>
                 </div>
               )}
+            </div>
 
-              {/* Mobile: inline reserve card */}
-              <div className="mt-6 md:hidden">
+            <div className="mt-6 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:w-[var(--reserve-card-width)]">
+              <div className="md:sticky md:top-[var(--reserve-card-top-offset)]">
                 <ReserveCard car={car} />
-              </div>
-
-              <Separator className="my-8" />
-
-              <div className="flex flex-col gap-6">
-                <div className="flex flex-row gap-8">
-                  <NavigationIcon className="size-6 shrink-0" />
-                  <div className="flex flex-col">
-                    <p className="font-semibold">Onboard Navigation System</p>
-                    <p className="mt-0.5 text-body-sm leading-5 text-muted-foreground">
-                      A car equipped with a GPS navigation system to help you
-                      find your way with ease.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-row gap-8">
-                  <HeadsetIcon className="size-6 shrink-0" />
-                  <div className="flex flex-col">
-                    <p className="font-semibold">24/7 Roadside Assistance</p>
-                    <p className="mt-0.5 text-body-sm leading-5 text-muted-foreground">
-                      Access to round-the-clock roadside support for any
-                      emergencies or breakdowns.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-row gap-8">
-                  <WifiIcon className="size-6 shrink-0" />
-                  <div className="flex flex-col">
-                    <p className="font-semibold">Free Wi-Fi in the Car</p>
-                    <p className="mt-0.5 text-body-sm leading-5 text-muted-foreground">
-                      Enjoy complimentary Wi-Fi access during your drive to stay
-                      connected on the go.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-row gap-8">
-                  <KidIcon className="size-6 shrink-0" />
-                  <div className="flex flex-col">
-                    <p className="font-semibold">
-                      Child Safety Seats Available
-                    </p>
-                    <p className="mt-0.5 text-body-sm leading-5 text-muted-foreground">
-                      Optional child safety seats are available to ensure the
-                      safety of your little ones.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <Separator className="my-10" />
-
-              <div className="mt-10 space-y-6">
-                <p className="text-neutral-800 dark:text-neutral-200">
-                  {car.description}
-                </p>
-              </div>
-
-              <Separator className="my-12" />
-
-              <h2 className="text-lg font-semibold lg:text-xl">
-                What this car offers
-              </h2>
-              <div className="pt-8">
-                <div className="grid grid-cols-2 gap-4">
-                  {car.features.map((feature) => (
-                    <div
-                      key={feature}
-                      className="flex flex-row items-center gap-4"
-                    >
-                      <CheckIcon className="size-4 shrink-0 [stroke-width:2.5px]" />
-                      <p className="text-neutral-700 dark:text-neutral-300">
-                        {feature}
-                      </p>
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
-            <div className="hidden w-[var(--reserve-card-width)] md:block">
-              <div className="sticky top-[var(--reserve-card-top-offset)]">
-                <ReserveCard car={car} />
-              </div>
+
+            {/* Cada sección es un hijo directo y las vacías no pintan nada: el
+                separador es un borde entre hijos (divide-y), así que nunca
+                queda uno suelto. */}
+            <div className="mt-8 divide-y text-balance dark:divide-neutral-800 md:col-start-1 md:row-start-2 [&>*]:py-10 [&>:first-child]:pt-0 [&>:last-child]:pb-0">
+              <PerksList perks={perks} />
+              <SpecsBlock details={details} />
+              <Description paragraphs={paragraphs} />
+              <IncludedLists
+                included={details.included}
+                notIncluded={details.notIncluded}
+              />
+              <CarFeatures features={car.features} />
+              <CarVideo url={details.videoUrl} carName={car.name} />
+              {terms && <RentalConditions car={car} terms={terms} />}
+              <RequirementsSummary />
             </div>
           </div>
         </div>
       </div>
+      <SimilarCars cars={similarCars} />
     </main>
   )
 }
