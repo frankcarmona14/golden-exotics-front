@@ -16,11 +16,8 @@ export const metadata: Metadata = {
     template: `%s - ${siteConfig.name}`,
   },
   description: siteConfig.description,
-  authors: {
-    name: siteConfig.author.name,
-    url: siteConfig.author.url,
-  },
-  creator: siteConfig.author.name,
+  authors: { name: siteConfig.name, url: siteConfig.url },
+  creator: siteConfig.name,
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -33,7 +30,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
-    creator: `@${siteConfig.author.name}`,
   },
   icons: {
     icon: [

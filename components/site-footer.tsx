@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { siteConfig } from "@/config/site"
+import { getWhatsAppUrl, siteConfig } from "@/config/site"
 
 import { LogoLink } from "./logoLink"
 import { Button } from "./ui/button"
@@ -24,8 +24,7 @@ const footerLinks: FooterSection[] = [
       { label: "Brands", href: "/brands" },
       { label: "Driver requirements", href: "/driver-requirements" },
       { label: "Insurance options", href: "/driver-requirements#insurance" },
-      { label: "Corporate rentals", href: "/" },
-      { label: "FAQs", href: "/" },
+      { label: "FAQs", href: "/#faq" },
     ],
   },
   {
@@ -47,35 +46,45 @@ const footerLinks: FooterSection[] = [
   {
     title: "Resources",
     links: [
-      { label: "Help center", href: "/" },
       { label: "Privacy policy", href: "/privacy" },
       { label: "Terms of service", href: "/terms" },
       { label: "Cancellation policy", href: "/cancellation-policy" },
-      { label: "Accessibility", href: "/" },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "About", href: "/" },
       { label: "Contact us", href: "/contact" },
-      { label: "Blog", href: "/" },
-      { label: "Careers", href: "/" },
-      { label: "Press", href: "/" },
-    ],
-  },
-  {
-    title: "Social",
-    links: [
-      { label: "Youtube", href: "https://youtube.com", external: true },
-      { label: "Twitter", href: "https://twitter.com", external: true },
-      { label: "Instagram", href: "https://instagram.com", external: true },
-      { label: "Facebook", href: "https://facebook.com", external: true },
     ],
   },
 ]
 
+/**
+ * Redes y contacto reales, de las variables de entorno de `siteConfig`: el
+ * canal sin configurar no se muestra (antes enlazaban a youtube.com, etc.).
+ */
+function socialLinks(): FooterLink[] {
+  const { instagram, email } = siteConfig.contact
+  const whatsapp = getWhatsAppUrl()
+  const links: FooterLink[] = []
+  if (instagram) {
+    links.push({ label: "Instagram", href: instagram.url, external: true })
+  }
+  if (whatsapp) {
+    links.push({ label: "WhatsApp", href: whatsapp, external: true })
+  }
+  if (email) links.push({ label: "Email", href: `mailto:${email}` })
+  return links
+}
+
 export function SiteFooter() {
+  const social = socialLinks()
+  // Una columna sin enlaces no se pinta.
+  const sections = [
+    ...footerLinks,
+    ...(social.length > 0 ? [{ title: "Social", links: social }] : []),
+  ]
+
   return (
     <footer className="relative isolate overflow-hidden py-14">
       {/* Dark only: in light mode the same light reads as a stain. */}
@@ -92,7 +101,7 @@ export function SiteFooter() {
             </p>
           </div>
           <nav className="col-span-full grid grid-cols-2 gap-x-6 gap-y-11 sm:grid-cols-3 md:col-span-9 lg:grid-cols-5">
-            {footerLinks.map((section) => (
+            {sections.map((section) => (
               <ul
                 key={section.title}
                 className="flex flex-col gap-3 lg:gap-3.5"

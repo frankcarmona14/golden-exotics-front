@@ -272,6 +272,25 @@ export function buildOrganizationJsonLd(input: OrganizationInput): JsonLd {
   }
 }
 
+/**
+ * FAQPage de las preguntas visibles en la página. Google exige que el texto
+ * del JSON-LD coincida con el que ve el usuario, por eso recibe los mismos
+ * pares que pinta el acordeón.
+ */
+export function buildFaqPageJsonLd(
+  items: { question: string; answer: string }[]
+): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  }
+}
+
 /** Home › Locations › <área> [› <ciudad>]. */
 export function buildLocationBreadcrumbJsonLd(
   trail: { name: string; slug: string }[],

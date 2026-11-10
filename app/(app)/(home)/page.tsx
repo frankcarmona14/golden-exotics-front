@@ -6,14 +6,22 @@ import {
   getActiveBrands,
 } from "@/db/queries/brand-repository"
 import { buildPageMetadata } from "@/lib/seo/metadata"
-import { buildOrganizationJsonLd } from "@/lib/seo/structured-data"
+import { getCars } from "@/db/queries/car-repository"
+import {
+  buildFaqPageJsonLd,
+  buildOrganizationJsonLd,
+} from "@/lib/seo/structured-data"
 import { JsonLd } from "@/components/json-ld"
 
 import { BrowseCarTypes } from "./components/browse-car-types"
 import { CallToAction } from "./components/call-to-action"
+import { Faq, HOME_FAQS } from "./components/faq"
+import { FeaturedFleet, pickFeaturedCars } from "./components/featured-fleet"
 import { Hero } from "./components/hero"
 import { HomeSearch } from "./components/home-search"
-import { Testimonials } from "./components/testimonials"
+import { HowItWorks } from "./components/how-it-works"
+import { Occasions } from "./components/occasions"
+import { Trust } from "./components/trust"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Golden Exotics | Exotic & Luxury Car Rental in Miami",
@@ -24,9 +32,10 @@ export const metadata: Metadata = buildPageMetadata({
 })
 
 export default async function HomePage() {
-  const [brands, carCounts] = await Promise.all([
+  const [brands, carCounts, cars] = await Promise.all([
     getActiveBrands(),
     getBrandCarCounts(),
+    getCars(),
   ])
 
   return (
@@ -40,6 +49,7 @@ export default async function HomePage() {
           logo: "/icon-512.png",
         })}
       />
+      <JsonLd data={buildFaqPageJsonLd(HOME_FAQS)} />
       <main id="main-content">
         <Hero />
         {/* One rhythm for the whole page: 56px between sections on mobile,
@@ -49,10 +59,22 @@ export default async function HomePage() {
           <HomeSearch />
         </div>
         <div className="pt-14 lg:pt-section">
+          <FeaturedFleet cars={pickFeaturedCars(cars)} />
+        </div>
+        <div className="pt-14 lg:pt-section">
           <BrowseCarTypes brands={brands} carCounts={carCounts} />
         </div>
         <div className="pt-14 lg:pt-section">
-          <Testimonials />
+          <HowItWorks />
+        </div>
+        <div className="pt-14 lg:pt-section">
+          <Trust />
+        </div>
+        <div className="pt-14 lg:pt-section">
+          <Occasions />
+        </div>
+        <div className="pt-14 lg:pt-section">
+          <Faq />
         </div>
         <div className="pb-14 pt-section sm:pb-section sm:pt-section-lg">
           <CallToAction />

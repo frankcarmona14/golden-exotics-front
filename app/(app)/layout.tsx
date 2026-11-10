@@ -1,5 +1,5 @@
 import { LogoSlider } from "@/app/(app)/(home)/components/logo-slider"
-import { getBrands } from "@/db/queries/brand-repository"
+import { getActiveBrands } from "@/db/queries/brand-repository"
 import { AppChromeHeader } from "@/components/app-chrome-header"
 import { SiteFooter } from "@/components/site-footer"
 import { ContactLauncher } from "@/components/contact/contact-launcher"
@@ -9,9 +9,9 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode
 }) {
-  // Todas las marcas de la flota, tengan ya coches publicados o no: la franja
-  // dice qué marcas alquilamos, no enlaza a sus páginas.
-  const brands = await getBrands()
+  // Solo las marcas con coches: una marca sin coches publicados en la franja
+  // prometería algo que el catálogo no tiene.
+  const brands = await getActiveBrands()
 
   return (
     <div className="flex min-h-screen flex-col [--site-header-height:60px] md:[--site-header-height:76px]">

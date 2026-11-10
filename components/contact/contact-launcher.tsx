@@ -3,6 +3,8 @@
 import { useState } from "react"
 import { usePathname } from "next/navigation"
 
+import { getWhatsAppUrl } from "@/config/site"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -37,12 +39,18 @@ function ChatIcon({ className }: { className?: string }) {
 }
 
 /**
- * Quick-contact button in the corner (P1-16). Our own form in a dialog, not a
- * WhatsApp shortcut: the message reaches the team's Slack with the renter's
- * number as a WhatsApp link, so the team replies wherever suits them.
+ * Quick-contact button in the corner (P1-16). Our own form in a dialog: the
+ * message reaches the team's Slack with the renter's number as a WhatsApp
+ * link, so the team replies wherever suits them. When a WhatsApp number is
+ * configured both coexist: WhatsApp is the main option and the form the
+ * alternative; without it the dialog opens straight on the form.
  */
 export function ContactLauncher() {
   const [open, setOpen] = useState(false)
+  const [showForm, setShowForm] = useState(false)
+  const whatsappUrl = getWhatsAppUrl(
+    "Hi Golden Exotics, I'd like to ask about renting a car."
+  )
   const pathname = usePathname() ?? ""
 
   if (HIDDEN_ON.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
@@ -50,7 +58,13 @@ export function ContactLauncher() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) setShowForm(false)
+      }}
+    >
       <DialogTrigger asChild>
         <button
           type="button"
@@ -65,10 +79,33 @@ export function ContactLauncher() {
         <DialogHeader>
           <DialogTitle>Contact us</DialogTitle>
           <DialogDescription>
-            Tell us what you&apos;re looking for and we&apos;ll get back to you shortly.
+            {whatsappUrl && !showForm
+              ? "Message us on WhatsApp, or send us a message here."
+              : "Tell us what you're looking for and we'll get back to you shortly."}
           </DialogDescription>
         </DialogHeader>
-        <ContactForm />
+        {whatsappUrl && !showForm ? (
+          <div className="flex flex-col gap-3">
+            <Button
+              size="lg"
+              className="bg-accent text-accent-foreground hover:bg-accent-hover"
+              asChild
+            >
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                Chat on WhatsApp
+              </a>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => setShowForm(true)}
+            >
+              Send us a message
+            </Button>
+          </div>
+        ) : (
+          <ContactForm />
+        )}
       </DialogContent>
     </Dialog>
   )

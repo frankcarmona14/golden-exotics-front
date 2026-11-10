@@ -34,15 +34,8 @@ function contactEmail(): string | null {
 export const siteConfig = {
   name: "Golden Exotics",
   url: siteUrl,
-  author: {
-    name: "eduamdev",
-    url: "https://eduam.dev",
-  },
   description:
     "Exotic and luxury car rental in Miami. Pick up next to Miami International Airport or have the car delivered across South Florida, with real daily prices and online booking.",
-  links: {
-    github: "https://github.com/eduamdev",
-  },
   /**
    * Golden Exotics' own contact channels, from env so they can't ship with the
    * template's placeholders again (the confirmation page showed
