@@ -12,12 +12,14 @@ import {
   buildOrganizationJsonLd,
 } from "@/lib/seo/structured-data"
 import { JsonLd } from "@/components/json-ld"
+import { FadeUp } from "@/components/motion"
 import { INSTAGRAM_REELS } from "@/data/instagram-reels"
 
 import { BrowseCarTypes } from "./components/browse-car-types"
 import { CallToAction } from "./components/call-to-action"
 import { Faq, HOME_FAQS } from "./components/faq"
 import { FeaturedFleet, pickFeaturedCars } from "./components/featured-fleet"
+import { FloatingGallery } from "./components/floating-gallery"
 import { Hero } from "./components/hero"
 import { HomeSearch } from "./components/home-search"
 import { HowItWorks } from "./components/how-it-works"
@@ -56,33 +58,37 @@ export default async function HomePage() {
       <JsonLd data={buildFaqPageJsonLd(HOME_FAQS)} />
       <main id="main-content">
         <Hero />
-        {/* Un solo ritmo entre secciones. El buscador va pegado al hero: es
-            su siguiente paso. */}
+        {/* Un solo ritmo entre secciones, y cada una aparece al llegar a
+            ella (FadeUp). El buscador va pegado al hero y se ve al cargar. */}
         <div className="pt-12 lg:pt-16">
           <HomeSearch />
         </div>
-        <div className="pt-16 lg:pt-28">
+        <FadeUp className="pt-16 lg:pt-28">
           <FeaturedFleet cars={featured} />
-        </div>
+        </FadeUp>
+        {/* Las fotos ya se mueven solas con el scroll: sin FadeUp. */}
         <div className="pt-16 lg:pt-28">
+          <FloatingGallery cars={cars} />
+        </div>
+        <FadeUp className="pt-16 lg:pt-28">
           <HowItWorks />
-        </div>
-        <div className="pt-16 lg:pt-28">
+        </FadeUp>
+        <FadeUp className="pt-16 lg:pt-28">
           <BrowseCarTypes brands={brands} carCounts={carCounts} />
-        </div>
-        <div className="pt-16 lg:pt-28">
+        </FadeUp>
+        <FadeUp className="pt-16 lg:pt-28">
           <Events />
-        </div>
-        <div className="pt-16 lg:pt-28">
+        </FadeUp>
+        <FadeUp className="pt-16 lg:pt-28">
           <Testimonials />
-        </div>
+        </FadeUp>
         <InstagramReelsBlock />
-        <div className="pt-16 lg:pt-28">
+        <FadeUp className="pt-16 lg:pt-28">
           <CallToAction cars={featured} />
-        </div>
-        <div className="py-16 lg:pb-section lg:pt-28">
+        </FadeUp>
+        <FadeUp className="py-16 lg:pb-section lg:pt-28">
           <Faq />
-        </div>
+        </FadeUp>
       </main>
     </>
   )
@@ -92,8 +98,8 @@ export default async function HomePage() {
 function InstagramReelsBlock() {
   if (INSTAGRAM_REELS.length === 0) return null
   return (
-    <div className="pt-16 lg:pt-28">
+    <FadeUp className="pt-16 lg:pt-28">
       <InstagramReels />
-    </div>
+    </FadeUp>
   )
 }
