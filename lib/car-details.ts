@@ -54,6 +54,24 @@ function toBoolean(value: unknown): boolean {
   return value === true || value === "true"
 }
 
+/**
+ * Lista por defecto de la flota: se enseña cuando el coche no tiene la suya.
+ * El admin (golden-exotic-store `src/admin/lib/car-details.ts`) ofrece las mismas
+ * líneas como casillas: mantener ambas iguales.
+ */
+export const DEFAULT_INCLUDED = ["24/7 roadside assistance"]
+
+export const DEFAULT_NOT_INCLUDED = [
+  "Fuel (return at the same level)",
+  "Tolls",
+  "Traffic and parking tickets",
+  "Delivery (priced by zone)",
+]
+
+/** Cada lista cae por separado a la de la flota si el coche no tiene la suya. */
+const orDefault = (list: string[], fallback: string[]) =>
+  list.length > 0 ? list : [...fallback]
+
 export function readCarDetails(
   metadata: Record<string, unknown> | null | undefined
 ): CarDetails {
@@ -64,8 +82,8 @@ export function readCarDetails(
     horsepower: toNumber(meta.horsepower),
     zeroToSixty: toNumber(meta.zeroToSixty),
     topSpeed: toNumber(meta.topSpeed),
-    included: toList(meta.included),
-    notIncluded: toList(meta.notIncluded),
+    included: orDefault(toList(meta.included), DEFAULT_INCLUDED),
+    notIncluded: orDefault(toList(meta.notIncluded), DEFAULT_NOT_INCLUDED),
     videoUrl: toText(meta.videoUrl),
     perks: toList(meta.perks).map((p) => p.toLowerCase()),
     featured: toBoolean(meta.featured),
