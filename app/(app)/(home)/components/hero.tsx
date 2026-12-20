@@ -41,14 +41,6 @@ export async function Hero() {
 
         {/* Content overlay */}
         <div className="absolute inset-0 flex flex-col items-center justify-center px-5 pt-[var(--site-header-height)]">
-          {/* Accent line */}
-          {/* <div className="mb-5 h-px w-12 bg-accent sm:mb-6 sm:w-16" /> */}
-
-          {/* Subtitle */}
-          {/* <p className="mb-3 text-caption font-semibold uppercase tracking-[0.3em] text-white/70 sm:mb-4 sm:text-xs sm:tracking-[0.35em]">
-            Premium Car Rental
-          </p> */}
-
           <h1 className="text-balance text-center text-heading font-semibold text-white sm:text-heading-lg lg:text-display xl:text-display-xl">
             Exotic &amp; Luxury Car Rental{" "}
             <span className="block text-accent">
@@ -61,13 +53,23 @@ export async function Hero() {
 
           {/* Siempre sobre el vídeo: el anillo de foco claro de la página no
               se vería sobre el fondo oscuro. */}
-          <Button
-            asChild
-            size="lg"
-            className="mt-8 px-10 text-body focus-visible:ring-white focus-visible:ring-offset-black lg:mt-10"
-          >
-            <Link href="/cars">Book now</Link>
-          </Button>
+          <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row lg:mt-11">
+            <Button
+              asChild
+              size="lg"
+              className="px-10 text-body focus-visible:ring-white focus-visible:ring-offset-black"
+            >
+              <Link href="/cars">Book now</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-white/40 bg-transparent px-8 text-body text-white hover:bg-white/10 hover:text-white focus-visible:ring-white focus-visible:ring-offset-black"
+            >
+              <Link href="#how-it-works">How it works</Link>
+            </Button>
+          </div>
         </div>
       </div>
     </section>

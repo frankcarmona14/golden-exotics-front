@@ -12,6 +12,7 @@ import {
   buildOrganizationJsonLd,
 } from "@/lib/seo/structured-data"
 import { JsonLd } from "@/components/json-ld"
+import { INSTAGRAM_REELS } from "@/data/instagram-reels"
 
 import { BrowseCarTypes } from "./components/browse-car-types"
 import { CallToAction } from "./components/call-to-action"
@@ -20,8 +21,10 @@ import { FeaturedFleet, pickFeaturedCars } from "./components/featured-fleet"
 import { Hero } from "./components/hero"
 import { HomeSearch } from "./components/home-search"
 import { HowItWorks } from "./components/how-it-works"
-import { Occasions } from "./components/occasions"
-import { Trust } from "./components/trust"
+import { DeliveryAreas } from "./components/delivery-areas"
+import { Events } from "./components/events"
+import { InstagramReels } from "./components/instagram-reels"
+import { Testimonials } from "./components/testimonials"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Golden Exotics | Exotic & Luxury Car Rental in Miami",
@@ -38,6 +41,8 @@ export default async function HomePage() {
     getCars(),
   ])
 
+  const featured = pickFeaturedCars(cars)
+
   return (
     <>
       <JsonLd
@@ -52,34 +57,47 @@ export default async function HomePage() {
       <JsonLd data={buildFaqPageJsonLd(HOME_FAQS)} />
       <main id="main-content">
         <Hero />
-        {/* One rhythm for the whole page: 56px between sections on mobile,
-            80px from lg, and a wider 100px approach into the closing CTA. The
-            search sits closer to the hero: it's the hero's next step. */}
+        {/* Un solo ritmo entre secciones. El buscador va pegado al hero: es
+            su siguiente paso. */}
         <div className="pt-12 lg:pt-16">
           <HomeSearch />
         </div>
-        <div className="pt-14 lg:pt-section">
-          <FeaturedFleet cars={pickFeaturedCars(cars)} />
+        <div className="pt-16 lg:pt-28">
+          <FeaturedFleet cars={featured} />
         </div>
-        <div className="pt-14 lg:pt-section">
-          <BrowseCarTypes brands={brands} carCounts={carCounts} />
-        </div>
-        <div className="pt-14 lg:pt-section">
+        <div className="pt-16 lg:pt-28">
           <HowItWorks />
         </div>
-        <div className="pt-14 lg:pt-section">
-          <Trust />
+        <div className="pt-16 lg:pt-28">
+          <BrowseCarTypes brands={brands} carCounts={carCounts} />
         </div>
-        <div className="pt-14 lg:pt-section">
-          <Occasions />
+        <div className="pt-16 lg:pt-28">
+          <Events />
         </div>
-        <div className="pt-14 lg:pt-section">
+        <div className="pt-16 lg:pt-28">
+          <Testimonials />
+        </div>
+        <InstagramReelsBlock />
+        <div className="pt-16 lg:pt-28">
+          <DeliveryAreas />
+        </div>
+        <div className="pt-16 lg:pt-28">
+          <CallToAction cars={featured} />
+        </div>
+        <div className="py-16 lg:pb-section lg:pt-28">
           <Faq />
-        </div>
-        <div className="pb-14 pt-section sm:pb-section sm:pt-section-lg">
-          <CallToAction />
         </div>
       </main>
     </>
+  )
+}
+
+/** Los reels solo ocupan sitio (y margen) si hay alguno dado de alta. */
+function InstagramReelsBlock() {
+  if (INSTAGRAM_REELS.length === 0) return null
+  return (
+    <div className="pt-16 lg:pt-28">
+      <InstagramReels />
+    </div>
   )
 }

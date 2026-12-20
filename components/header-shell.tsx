@@ -10,9 +10,9 @@ const OVERLAY_ROUTES = new Set(["/"])
 
 /**
  * The sticky bar around the site nav. On a route that opens with a full-bleed
- * hero, it is transparent with white content while the hero is behind it, so
- * the video shows through in either theme, and takes its solid background back
- * once the hero has scrolled away. Children style themselves for the
+ * hero, it is transparent with white content only while the page is at the
+ * very top, so the video shows through; as soon as the page scrolls it takes
+ * its blurred background back. Children style themselves for the
  * transparent state with `group-data-[transparent]/header:`.
  */
 export function HeaderShell({ children }: { children: ReactNode }) {
@@ -26,15 +26,10 @@ export function HeaderShell({ children }: { children: ReactNode }) {
       setOverHero(false)
       return
     }
-    const update = () => {
-      const hero = document.querySelector("[data-header-overlay]")
-      const bar = document.querySelector("[data-header-shell]")
-      if (!hero || !bar) return setOverHero(false)
-      // Solid a little before the hero's end: its bottom fades into the page,
-      // and white text over that fade would lose its contrast.
-      const heroBottom = hero.getBoundingClientRect().bottom
-      setOverHero(heroBottom > bar.getBoundingClientRect().height + 120)
-    }
+    // Transparente solo arriba del todo. En cuanto se baja, fondo con blur:
+    // sobre el vídeo, el texto blanco del menú se mezclaba con el titular y
+    // los botones del hero.
+    const update = () => setOverHero(window.scrollY < 8)
     update()
     window.addEventListener("scroll", update, { passive: true })
     window.addEventListener("resize", update)

@@ -3,7 +3,7 @@ import Link from "next/link"
 
 import type { SelectCar } from "@/lib/schema-types"
 import { Button } from "@/components/ui/button"
-import { FadeUp } from "@/components/motion"
+import { SectionHeading } from "@/components/section-heading"
 import { CarCard } from "@/app/(app)/cars/components/car-card"
 
 const MAX_CARS = 6
@@ -37,20 +37,11 @@ export function FeaturedFleet({ cars }: { cars: SelectCar[] }) {
   return (
     <section aria-labelledby="featured-fleet-title">
       <div className="mx-auto max-w-none px-5 sm:max-w-[90%] sm:px-0 2xl:max-w-8xl">
-        <FadeUp>
-          <div className="text-center">
-            <p className="mb-3 text-caption font-semibold uppercase tracking-[0.2em] text-subtle">
-              Our fleet
-            </p>
-            <h2
-              id="featured-fleet-title"
-              className="text-balance text-heading-sm sm:text-heading lg:text-heading-lg"
-            >
-              Featured Cars
-            </h2>
-          </div>
-        </FadeUp>
-        <FadeUp delay={0.08} className="pt-8 lg:pt-10">
+        <SectionHeading
+          id="featured-fleet-title"
+          title="The fleet"
+        />
+        <div className="pt-8 lg:pt-10">
           {/* CarCard lee los parámetros de búsqueda de la URL, así que
               necesita Suspense para que la home siga siendo estática. */}
           <Suspense fallback={null}>
@@ -67,7 +58,7 @@ export function FeaturedFleet({ cars }: { cars: SelectCar[] }) {
               <Link href="/cars">View all cars</Link>
             </Button>
           </div>
-        </FadeUp>
+        </div>
       </div>
     </section>
   )

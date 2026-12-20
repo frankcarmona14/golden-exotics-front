@@ -4,11 +4,7 @@ import Link from "next/link"
 
 import type { Brand } from "@/db/queries/brand-repository"
 
-import {
-  FadeUp,
-  StaggerContainer,
-  StaggerItem,
-} from "@/components/motion"
+import { SectionHeading } from "@/components/section-heading"
 import {
   Carousel,
   CarouselContent,
@@ -30,26 +26,19 @@ export function BrowseCarTypes({
   return (
     <section>
       <div className="mx-auto w-full max-w-none px-5 sm:max-w-[90%] sm:px-0 2xl:max-w-8xl">
-        <FadeUp>
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="mb-3 text-caption font-semibold uppercase tracking-[0.2em] text-subtle">
-                Explore Brands
-              </p>
-              <h2 className="text-balance text-heading-sm sm:text-heading lg:text-heading-lg">
-                Drive the Legends
-              </h2>
-            </div>
+        <SectionHeading
+          title="Browse by brand"
+          action={
             <Link
               href="/brands"
-              className="hidden shrink-0 text-body-sm font-medium text-neutral-500 transition-colors hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white sm:block"
+              className="hidden text-body-sm font-semibold underline underline-offset-4 md:inline"
             >
-              View all brands →
+              All brands
             </Link>
-          </div>
-        </FadeUp>
+          }
+        />
 
-        <div className="pt-7">
+        <div className="pt-8 lg:pt-10">
           <div className="relative">
             <Carousel>
               <CarouselContent className="m-0 space-x-4 sm:space-x-5">

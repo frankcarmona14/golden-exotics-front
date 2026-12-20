@@ -1,8 +1,9 @@
-import { FadeUp } from "@/components/motion"
+import { SectionHeading } from "@/components/section-heading"
 import { ChevronDownIcon } from "@/components/icons/chevron-down"
 
 /**
- * Respuestas tomadas de /driver-requirements y /terms. Depósito y millas
+ * Respuestas tomadas de /driver-requirements y /terms (la asistencia 24/7,
+ * confirmada por el cliente). Depósito y millas
  * cambian por coche, por eso remiten a la ficha. Se usan también para el
  * JSON-LD FAQPage, así que el texto es plano (sin JSX).
  */
@@ -23,6 +24,15 @@ export const HOME_FAQS = [
       "Mileage varies by car. Each car's page shows whether it includes unlimited mileage before you book.",
   },
   {
+    question: "Do I need my own insurance?",
+    answer:
+      "You can bring proof of personal auto insurance that extends to rentals, or add an optional protection plan at checkout. Plan terms are shown at checkout.",
+  },
+  {
+    question: "Is there roadside assistance?",
+    answer: "Yes. Roadside assistance is available 24/7 for the whole rental.",
+  },
+  {
     question: "Can I pay with a credit or debit card?",
     answer:
       "Yes. You need a valid credit or debit card in the Renter's name, and you must present it at pick-up.",
@@ -32,21 +42,13 @@ export const HOME_FAQS = [
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24">
-      <div className="mx-auto max-w-none px-5 sm:max-w-[90%] sm:px-0 lg:max-w-3xl">
-        <FadeUp>
-          <div className="text-center">
-            <p className="mb-3 text-caption font-semibold uppercase tracking-[0.2em] text-subtle">
-              FAQ
-            </p>
-            <h2
-              id="faq-title"
-              className="text-balance text-heading-sm sm:text-heading lg:text-heading-lg"
-            >
-              Frequently Asked Questions
-            </h2>
-          </div>
-        </FadeUp>
-        <FadeUp delay={0.08} className="pt-8 lg:pt-10">
+      <div className="mx-auto grid max-w-none gap-10 px-5 sm:max-w-[90%] sm:px-0 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16 lg:max-w-page">
+        <SectionHeading
+          id="faq-title"
+          title="Frequently asked questions"
+          className="md:self-start"
+        />
+        <div>
           {/* <details> nativo: teclado y lector de pantalla gratis, y el texto
               queda en el HTML para Google sin JavaScript. */}
           <div className="divide-y divide-border rounded-card border border-border bg-card dark:border-transparent">
@@ -65,7 +67,7 @@ export function Faq() {
               </details>
             ))}
           </div>
-        </FadeUp>
+        </div>
       </div>
     </section>
   )
