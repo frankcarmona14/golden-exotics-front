@@ -94,6 +94,7 @@ export const fortLauderdaleCities: ServiceCity[] = [
   {
     slug: "fort-lauderdale-airport",
     name: "Fort Lauderdale-Hollywood International Airport",
+    shortName: "FLL",
     areaSlug: "fort-lauderdale-area",
     kind: "airport",
     intro: [

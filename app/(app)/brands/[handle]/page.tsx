@@ -18,7 +18,7 @@ import { BrandNav } from "@/components/brand-nav"
 import { JsonLd } from "@/components/json-ld"
 
 import { CarCard } from "../../cars/components/car-card"
-import { LinkChips } from "../../locations/components"
+import { RelatedLinks } from "../../locations/components"
 
 /** Las marcas y sus coches cambian desde el admin de Medusa. */
 export const revalidate = 3600
@@ -178,8 +178,8 @@ export default async function BrandPage({ params }: BrandPageProps) {
         )}
       </section>
       <div className="mt-12">
-        <LinkChips
-          label={`Rent a ${brand.name} across South Florida`}
+        <RelatedLinks
+          label={`Rent a ${brand.name} in`}
           links={SERVICE_AREAS.map((area) => ({
             href: `/locations/${area.slug}`,
             name: area.name,

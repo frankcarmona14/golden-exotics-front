@@ -30,13 +30,15 @@ const footerLinks: FooterSection[] = [
   {
     // Las áreas y las ciudades más buscadas; el resto cuelga de /locations.
     // Un pie con todas las ciudades parece relleno de palabras clave.
-    title: "Locations",
+    title: "Popular locations",
     links: [
       // MIA primero: es el aeropuerto principal del cliente.
       { label: "Miami Airport (MIA)", href: "/locations/miami-international-airport" },
       { label: "Miami", href: "/locations/miami-area" },
       { label: "Miami Beach", href: "/locations/miami-beach" },
+      { label: "Brickell", href: "/locations/brickell" },
       { label: "Fort Lauderdale", href: "/locations/fort-lauderdale-area" },
+      { label: "Fort Lauderdale Airport (FLL)", href: "/locations/fort-lauderdale-airport" },
       { label: "Pompano Beach", href: "/locations/pompano-beach-area" },
       { label: "West Palm Beach", href: "/locations/west-palm-beach-area" },
       { label: "Boca Raton", href: "/locations/boca-raton" },

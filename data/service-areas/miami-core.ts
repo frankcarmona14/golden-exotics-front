@@ -60,6 +60,7 @@ export const miamiCoreCities: ServiceCity[] = [
   {
     slug: "miami-international-airport",
     name: "Miami International Airport",
+    shortName: "MIA",
     areaSlug: "miami-area",
     kind: "airport",
     intro: [

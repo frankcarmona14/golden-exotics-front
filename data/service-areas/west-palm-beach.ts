@@ -102,6 +102,7 @@ export const westPalmBeachCities: ServiceCity[] = [
   {
     slug: "palm-beach-airport",
     name: "Palm Beach International Airport",
+    shortName: "PBI",
     areaSlug: "west-palm-beach-area",
     kind: "airport",
     intro: [

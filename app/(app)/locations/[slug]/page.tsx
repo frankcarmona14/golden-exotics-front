@@ -3,7 +3,6 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { SERVICE_AREAS, SERVICE_CITIES } from "@/data/service-areas"
 
-import { getActiveBrands } from "@/db/queries/brand-repository"
 import { getCars } from "@/db/queries/car-repository"
 import { getWhatsAppUrl } from "@/config/site"
 import { getRentalLocations } from "@/lib/medusa/rental"
@@ -27,7 +26,7 @@ import {
   Breadcrumbs,
   Faqs,
   FleetGrid,
-  LinkChips,
+  RelatedLinks,
   Section,
 } from "../components"
 
@@ -72,17 +71,25 @@ export default async function LocationPageView({ params }: LocationPageProps) {
   const page = getPage(params.slug)
   if (!page) notFound()
 
-  const [cars, brands, { pickup, delivery_zones }] = await Promise.all([
+  const [cars, { pickup, delivery_zones }] = await Promise.all([
     getCars(),
-    getActiveBrands(),
     getRentalLocations(),
   ])
 
   const { area } = page
   const placeName = page.type === "area" ? area.shortName : page.city.name
+  // Para títulos de sección: "at FLL", "in Miami Beach", "in the Miami area".
+  const where =
+    page.type === "area"
+      ? `in the ${area.shortName} area`
+      : page.city.kind === "airport"
+        ? `at ${page.city.shortName ?? page.city.name}`
+        : `in ${page.city.shortName ?? page.city.name}`
   const messageUsUrl = getWhatsAppUrl(`Hi! I'd like to rent a car in ${placeName}.`)
   const heading = locationHeading(page)
-  const intro = introOf(page)
+  // El primer párrafo va arriba; el resto, junto a recogida y entrega, para
+  // que los coches no queden debajo de un muro de texto.
+  const [lead, ...moreIntro] = introOf(page)
   const zoneCode = deliveryZoneCodeFor(page)
   const zone = zoneCode
     ? delivery_zones.find((z) => z.code === zoneCode)
@@ -93,7 +100,10 @@ export default async function LocationPageView({ params }: LocationPageProps) {
         .join(", ")
     : null
 
-  const areaCities = SERVICE_CITIES.filter((c) => c.areaSlug === area.slug)
+  // Los aeropuertos primero: MIA encabeza siempre la lista de Miami.
+  const areaCities = SERVICE_CITIES.filter(
+    (c) => c.areaSlug === area.slug
+  ).sort((a, b) => Number(b.kind === "airport") - Number(a.kind === "airport"))
   const nearby =
     page.type === "city"
       ? page.city.nearby
@@ -126,7 +136,7 @@ export default async function LocationPageView({ params }: LocationPageProps) {
               : page.city.kind === "city"
                 ? "City"
                 : "Place",
-          description: truncateForMeta(intro[0] ?? ""),
+          description: truncateForMeta(lead ?? ""),
         })}
       />
 
@@ -142,21 +152,15 @@ export default async function LocationPageView({ params }: LocationPageProps) {
       />
 
       <header className="mt-6 max-w-3xl">
-        <p className="text-caption font-semibold uppercase tracking-[0.2em] text-subtle">
-          {page.type === "area" ? area.county : area.name}
-        </p>
-        <h1 className="mt-2 text-heading sm:text-heading-lg">{heading}</h1>
-        <div className="mt-5 space-y-4">
-          {intro.map((paragraph) => (
-            <p
-              key={paragraph.slice(0, 40)}
-              className="text-body leading-relaxed text-neutral-600 dark:text-neutral-300"
-            >
-              {paragraph}
-            </p>
-          ))}
-        </div>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <h1 className="text-balance font-display text-heading font-semibold sm:text-heading-lg">
+          {heading}
+        </h1>
+        {lead && (
+          <p className="mt-5 text-pretty text-body leading-relaxed text-muted-foreground lg:text-subheading lg:leading-relaxed">
+            {lead}
+          </p>
+        )}
+        <div className="mt-7 flex flex-wrap gap-3">
           <Button asChild>
             <Link href="/cars">Browse the fleet</Link>
           </Button>
@@ -170,20 +174,53 @@ export default async function LocationPageView({ params }: LocationPageProps) {
         </div>
       </header>
 
-      <Section title={`Cars you can drive in ${placeName}`}>
+      <Section title={`Cars for rent ${where}`}>
         <FleetGrid cars={cars} />
       </Section>
 
-      {page.type === "city" && page.city.highlights.length > 0 && (
-        <Section title={`Where to take it in ${page.city.name}`}>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {page.city.highlights.map((h) => (
-              <li
-                key={h.title}
-                className="rounded-card border border-neutral-200 p-5 dark:border-neutral-800"
+      <Section title={`Renting ${where}`}>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
+          <div className="space-y-4">
+            {moreIntro.map((paragraph) => (
+              <p
+                key={paragraph.slice(0, 40)}
+                className="text-pretty text-body leading-relaxed text-muted-foreground"
               >
-                <h3 className="text-subheading">{h.title}</h3>
-                <p className="mt-1.5 text-body-sm text-neutral-600 dark:text-neutral-400">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+          <dl className="divide-y divide-border border-y border-border">
+            <div className="py-5">
+              <dt className="text-body font-semibold">Pick up in Miami</dt>
+              <dd className="mt-1.5 text-body-sm text-muted-foreground">
+                {pickupAddress
+                  ? `Collect the car at our location: ${pickupAddress}.`
+                  : "Collect the car at our Miami location."}{" "}
+                Choose it as your pick-up location when you search the fleet.
+              </dd>
+            </div>
+            <div className="py-5">
+              <dt className="text-body font-semibold">
+                Delivery to {page.type === "city" ? (page.city.shortName ?? placeName) : placeName}
+              </dt>
+              <dd className="mt-1.5 text-body-sm text-muted-foreground">
+                {zone
+                  ? `Delivery in the ${zone.name} zone costs ${formatAmountForDisplay(zone.price, "USD")}. Pick “${zone.name}” as your location when you book and it is added to your total.`
+                  : `We can bring the car to your home, hotel or the airport in ${placeName}. Message us with your dates and address and we will confirm it before you book.`}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </Section>
+
+      {page.type === "city" && page.city.highlights.length > 0 && (
+        <Section title={`Around ${page.city.shortName ?? page.city.name}`}>
+          <ul className="grid gap-x-16 sm:grid-cols-2">
+            {page.city.highlights.map((h) => (
+              <li key={h.title} className="border-t border-border py-5">
+                <h3 className="text-body font-semibold">{h.title}</h3>
+                <p className="mt-1.5 text-body-sm text-muted-foreground">
                   {h.text}
                 </p>
               </li>
@@ -194,12 +231,12 @@ export default async function LocationPageView({ params }: LocationPageProps) {
 
       {page.type === "area" && (
         <Section title={`Cities we serve in the ${area.name}`}>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-8 sm:grid-cols-3 lg:grid-cols-4">
             {areaCities.map((city) => (
-              <li key={city.slug}>
+              <li key={city.slug} className="border-t border-border">
                 <Link
                   href={`/locations/${city.slug}`}
-                  className="block rounded-tight border border-neutral-200 px-4 py-3 text-body-sm font-medium transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600"
+                  className="block py-3 text-body text-muted-foreground transition-colors hover:text-foreground"
                 >
                   {city.name}
                 </Link>
@@ -209,58 +246,20 @@ export default async function LocationPageView({ params }: LocationPageProps) {
         </Section>
       )}
 
-      <Section title="Pick-up and delivery">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-card border border-neutral-200 p-5 dark:border-neutral-800">
-            <h3 className="text-subheading">Pick up in Miami</h3>
-            <p className="mt-1.5 text-body-sm text-neutral-600 dark:text-neutral-400">
-              {pickupAddress
-                ? `Collect the car at our location: ${pickupAddress}.`
-                : "Collect the car at our Miami location."}{" "}
-              Choose it as your pick-up location when you search the fleet.
-            </p>
-          </div>
-          <div className="rounded-card border border-neutral-200 p-5 dark:border-neutral-800">
-            <h3 className="text-subheading">Delivery to {placeName}</h3>
-            <p className="mt-1.5 text-body-sm text-neutral-600 dark:text-neutral-400">
-              {zone
-                ? `Delivery in the ${zone.name} zone costs ${formatAmountForDisplay(zone.price, "USD")}. Pick “${zone.name}” as your location when you book and it is added to your total.`
-                : `We can bring the car to your home, hotel or the airport in ${placeName}. Message us with your dates and address and we will confirm it before you book.`}
-            </p>
-          </div>
-        </div>
-      </Section>
-
       {page.type === "city" && page.city.faqs.length > 0 && (
-        <Section title={`Renting in ${page.city.name}: questions`}>
+        <Section title={`Questions about renting ${where}`}>
           <Faqs faqs={page.city.faqs} />
         </Section>
       )}
 
-      <div className="mt-12 space-y-8">
-        {nearby.length > 0 && (
-          <LinkChips
-            label="Nearby"
-            links={nearby.map((c) => ({
-              href: `/locations/${c.slug}`,
-              name: c.name,
-            }))}
-          />
-        )}
-        <LinkChips
-          label={page.type === "area" ? "Other areas" : "Areas we serve"}
-          links={(page.type === "area" ? otherAreas : SERVICE_AREAS).map(
-            (a) => ({ href: `/locations/${a.slug}`, name: a.name })
-          )}
-        />
-        <LinkChips
-          label="Rent by brand"
-          links={brands.map((b) => ({
-            href: `/brands/${b.handle}`,
-            name: b.name,
-          }))}
-        />
-      </div>
+      <RelatedLinks
+        className="mt-14"
+        label={page.type === "area" ? "Other areas" : "Nearby"}
+        links={(page.type === "area"
+          ? otherAreas
+          : nearby
+        ).map((l) => ({ href: `/locations/${l.slug}`, name: l.name }))}
+      />
     </main>
   )
 }

@@ -21,7 +21,6 @@ import { FeaturedFleet, pickFeaturedCars } from "./components/featured-fleet"
 import { Hero } from "./components/hero"
 import { HomeSearch } from "./components/home-search"
 import { HowItWorks } from "./components/how-it-works"
-import { DeliveryAreas } from "./components/delivery-areas"
 import { Events } from "./components/events"
 import { InstagramReels } from "./components/instagram-reels"
 import { Testimonials } from "./components/testimonials"
@@ -78,9 +77,6 @@ export default async function HomePage() {
           <Testimonials />
         </div>
         <InstagramReelsBlock />
-        <div className="pt-16 lg:pt-28">
-          <DeliveryAreas />
-        </div>
         <div className="pt-16 lg:pt-28">
           <CallToAction cars={featured} />
         </div>

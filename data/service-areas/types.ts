@@ -48,6 +48,11 @@ export interface ServiceCity {
   slug: string
   /** Como se escribe en una búsqueda: "Miami Beach", "Coral Gables". */
   name: string
+  /**
+   * Para títulos de sección cuando `name` es muy largo: "FLL" en vez de
+   * "Fort Lauderdale-Hollywood International Airport". Sin él, se usa `name`.
+   */
+  shortName?: string
   areaSlug: string
   /**
    * `neighborhood` y `airport` cambian el H1 y el schema (un barrio no es un

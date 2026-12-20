@@ -6,25 +6,39 @@ import { cn } from "@/lib/utils"
 
 import { CarCard } from "../cars/components/car-card"
 
-const chipClass =
-  "inline-flex h-9 shrink-0 items-center rounded-pill border px-4 text-body-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 dark:focus-visible:ring-white border-neutral-200 text-neutral-700 hover:border-neutral-300 hover:text-neutral-900 dark:border-neutral-800 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:text-neutral-100"
-
-/** Fila de enlaces a otras páginas: ciudades vecinas, áreas, marcas. */
-export function LinkChips({
+/**
+ * Una línea de enlaces a páginas relacionadas (ciudades vecinas u otras
+ * áreas). Texto, no botones: enlaza para el SEO sin parecer una granja de
+ * enlaces. Áreas y marcas ya están en el menú y en el pie.
+ */
+export function RelatedLinks({
   label,
   links,
+  className,
 }: {
   label: string
   links: { href: string; name: string }[]
+  className?: string
 }) {
   if (links.length === 0) return null
   return (
-    <nav aria-label={label}>
-      <h2 className="text-subheading">{label}</h2>
-      <ul className="mt-3 flex flex-wrap gap-2">
-        {links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className={chipClass}>
+    <nav
+      aria-label={label}
+      className={cn("border-t border-border pt-6 text-body", className)}
+    >
+      <span className="font-semibold">{label}:</span>{" "}
+      <ul className="inline">
+        {links.map((link, i) => (
+          <li key={link.href} className="inline">
+            {i > 0 && (
+              <span aria-hidden className="text-muted-foreground">
+                {" · "}
+              </span>
+            )}
+            <Link
+              href={link.href}
+              className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            >
               {link.name}
             </Link>
           </li>
@@ -75,9 +89,11 @@ export function Section({
   className?: string
 }) {
   return (
-    <section className={cn("mt-12", className)}>
-      <h2 className="text-heading-sm">{title}</h2>
-      <div className="mt-5">{children}</div>
+    <section className={cn("mt-14 lg:mt-20", className)}>
+      <h2 className="text-balance font-display text-heading-sm font-semibold lg:text-heading">
+        {title}
+      </h2>
+      <div className="mt-6">{children}</div>
     </section>
   )
 }
